@@ -31,6 +31,7 @@ export default function Wall() {
   const [live, setLive] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const fileRef = useRef<HTMLInputElement>(null);
+  const loadRef = useRef<() => void>(() => {});
 
   const addPost = useCallback((p: Post) => {
     setPosts((prev) => (prev.some((x) => x.id === p.id) ? prev : [p, ...prev].slice(0, 50)));
@@ -51,20 +52,28 @@ export default function Wall() {
     const client = supabase;
     let active = true;
 
-    client
-      .from("posts")
-      .select("id, author, message, image_url, created_at")
-      .order("created_at", { ascending: false })
-      .limit(50)
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) setError("Couldn't load the wall. Try refreshing.");
-        else setPosts(data ?? []);
-        setLoading(false);
-      });
+    const load = (first: boolean) =>
+      client
+        .from("posts")
+        .select("id, author, message, image_url, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50)
+        .then(({ data, error }) => {
+          if (!active) return;
+          if (error) {
+            if (first) setError("Couldn't load the wall. Try refreshing.");
+          } else {
+            setPosts(data ?? []);
+            if (!first) setError(null);
+          }
+          if (first) setLoading(false);
+        });
+
+    load(true);
+    loadRef.current = () => load(false);
 
     const channel = client
-      .channel("public:posts")
+      .channel("wall-posts")
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "posts" },
@@ -77,6 +86,19 @@ export default function Wall() {
       client.removeChannel(channel);
     };
   }, [addPost]);
+
+  // Fallback: if the live connection drops, catch up when the tab regains focus and every 20s.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadRef.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const poll = live ? undefined : setInterval(() => loadRef.current(), 20_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      if (poll) clearInterval(poll);
+    };
+  }, [live]);
 
   useEffect(() => {
     if (!photo) {

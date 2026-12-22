@@ -29,7 +29,7 @@ export default function Home() {
           />
           <div className="md:mt-5">
             <h1 className="text-[20px] font-semibold tracking-tight md:text-[22px]">Milan Atmoredjo</h1>
-            <p className="text-[14px] text-muted">wall</p>
+            <p className="text-[14px] text-muted">Full-stack developer in Bali</p>
           </div>
           <dl className="mt-6 hidden space-y-3 border-t border-line pt-5 md:block">
             <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">Information</p>
