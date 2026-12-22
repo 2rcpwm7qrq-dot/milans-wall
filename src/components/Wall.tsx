@@ -19,6 +19,33 @@ function initials(name: string) {
   );
 }
 
+const TINTS = [
+  "bg-rose-100 text-rose-700",
+  "bg-amber-100 text-amber-700",
+  "bg-emerald-100 text-emerald-700",
+  "bg-sky-100 text-sky-700",
+  "bg-violet-100 text-violet-700",
+  "bg-stone-200 text-stone-700",
+];
+
+function tint(name: string) {
+  let h = 0;
+  for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINTS[h % TINTS.length];
+}
+
+function Avatar({ name, size = "h-9 w-9 text-[12px]" }: { name: string; size?: string }) {
+  const n = name.trim() || "Anonymous";
+  return (
+    <div
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-full font-semibold transition-colors ${size} ${tint(n)}`}
+    >
+      {initials(n)}
+    </div>
+  );
+}
+
 export default function Wall() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,16 +210,19 @@ export default function Wall() {
       </div>
 
       <form onSubmit={share} className="mt-3 rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <label className="sr-only" htmlFor="name">Your name</label>
-        <input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={40}
-          placeholder="Your name"
-          autoComplete="name"
-          className="w-full bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-neutral-400"
-        />
+        <div className="flex items-center gap-3">
+          <Avatar name={name} />
+          <label className="sr-only" htmlFor="name">Your name</label>
+          <input
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={40}
+            placeholder="Your name"
+            autoComplete="name"
+            className="min-w-0 flex-1 rounded-full border border-line bg-neutral-50 px-3.5 py-1.5 text-[14px] font-medium text-ink outline-none transition-colors placeholder:font-normal placeholder:text-neutral-400 focus:border-neutral-300 focus:bg-white"
+          />
+        </div>
         <label className="sr-only" htmlFor="message">Message</label>
         <textarea
           id="message"
@@ -203,7 +233,7 @@ export default function Wall() {
           }}
           rows={3}
           placeholder="Write something on the wall…"
-          className="mt-2 w-full resize-none bg-transparent text-[16px] leading-relaxed text-ink outline-none placeholder:text-neutral-400"
+          className="mt-3 w-full resize-none bg-transparent text-[16px] leading-relaxed text-ink outline-none placeholder:text-neutral-400"
         />
 
         {preview && (
@@ -244,8 +274,11 @@ export default function Wall() {
             </svg>
             Photo
           </button>
+          <span className="ml-auto hidden truncate text-[12px] text-neutral-400 sm:inline">
+            Posting as {name.trim() || "Anonymous"}
+          </span>
           <span
-            className={`ml-auto text-[12px] tabular-nums ${
+            className={`text-[12px] tabular-nums ${
               remaining < 0 ? "text-red-600" : remaining <= 20 ? "text-amber-600" : "text-neutral-400"
             }`}
             aria-live="polite"
@@ -279,9 +312,7 @@ export default function Wall() {
         {posts.map((p) => (
           <li key={p.id} className="post-in rounded-2xl border border-line bg-white p-4">
             <div className="flex items-start gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-[12px] font-semibold text-neutral-600">
-                {initials(p.author)}
-              </div>
+              <Avatar name={p.author} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className="truncate text-[14px] font-semibold text-ink">{p.author}</span>
