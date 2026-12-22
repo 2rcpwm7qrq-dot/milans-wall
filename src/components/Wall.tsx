@@ -25,6 +25,7 @@ const TINTS = [
   "bg-emerald-100 text-emerald-700",
   "bg-sky-100 text-sky-700",
   "bg-violet-100 text-violet-700",
+  "bg-teal-100 text-teal-700",
   "bg-stone-200 text-stone-700",
 ];
 
