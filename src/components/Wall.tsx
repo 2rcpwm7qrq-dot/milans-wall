@@ -174,10 +174,12 @@ export default function Wall() {
         <h2 id="wall-title" className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
           Wall
         </h2>
-        <span className="flex items-center gap-1.5 text-[12px] text-muted" title="New posts appear without refreshing">
-          <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-500" : "bg-neutral-300"}`} />
-          {live ? "Live" : "Connecting"}
-        </span>
+        {live && (
+          <span className="flex items-center gap-1.5 text-[12px] text-muted" title="New posts appear without refreshing">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Live
+          </span>
+        )}
       </div>
 
       <form onSubmit={share} className="mt-3 rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -299,7 +301,7 @@ export default function Wall() {
                     alt={`Photo from ${p.author}`}
                     loading="lazy"
                     decoding="async"
-                    className="mt-3 max-h-[28rem] w-auto max-w-full rounded-xl border border-line"
+                    className="mt-3 max-h-80 w-auto max-w-full rounded-xl border border-line"
                   />
                 )}
               </div>
